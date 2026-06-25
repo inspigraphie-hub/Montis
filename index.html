@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Montis Café | Café Artisanal Premium & E-Boutique</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* ==========================================================================
+           VARIABLES & RESET (Palette exacte de la charte graphique Montis)
+           ========================================================================== */
+        :root {
+            --color-cream: #F4E9D8;         /* Beige Crème */
+            --color-light-gray: #f2f2f2;    /* Gris clair fond boutique */
+            --color-card-gray: #EBEBEB;     /* Gris épuré des cartes produit */
+            --color-brown: #5A3E2B;         /* Brun Torréfié */
+            --color-green: #2F4F3E;         /* Vert Éco-Responsable */
+            --color-dark: #1C1C1C;          /* Noir Intense */
+            --color-white: #FFFFFF;
+            
+            --font-title: 'Myriad Pro', 'Helvetica Neue', Arial, sans-serif;
+            --font-body: 'Montserrat', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-cream);
+            color: var(--color-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h2, h3, h4 {
+            font-family: var(--font-title);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+        }
+
+        /* ==========================================================================
+           NAVBAR (Logo à gauche unique + Panier interactif)
+           ========================================================================== */
+        header {
+            background-color: rgba(244, 233, 216, 0.95);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(90, 62, 43, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-link {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-img {
+            height: 55px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        .nav-right-block {
+            display: flex;
+            align-items: center;
+            gap: 2.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--color-dark);
+            letter-spacing: 1px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--color-brown);
+        }
+
+        .cart-icon-btn {
+            background: none;
+            border: none;
+            position: relative;
+            cursor: pointer;
+            color: var(--color-dark);
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+
+        .cart-icon-btn:hover {
+            color: var(--color-brown);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background-color: var(--color-green);
+            color: var(--color-white);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-body);
+            transition: transform 0.2s ease;
+        }
+
+        .burger {
+            display: none;
+            cursor: pointer;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .burger span {
+            width: 25px;
+            height: 2px;
+            background-color: var(--color-dark);
+            transition: 0.3s;
+        }
+
+        /* ==========================================================================
+           PANIER LATÉRAL (Volet Coulissant)
+           ========================================================================== */
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background-color: var(--color-white);
+            z-index: 2000;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+            transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+        }
+
+        .cart-drawer.open { right: 0; }
+
+        .cart-drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-cart-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            line-height: 1;
+        }
+
+        .cart-items-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .empty-cart-msg {
+            text-align: center;
+            color: #999;
+            margin-top: 3rem;
+            font-size: 0.95rem;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 1px solid #f5f5f5;
+            padding-bottom: 1rem;
+        }
+
+        .cart-item-img { width: 45px; height: 60px; object-fit: contain; }
+        .cart-item-details { flex-grow: 1; }
+        .cart-item-title { font-weight: 600; font-size: 0.85rem; color: var(--color-dark); }
+        .cart-item-meta { font-size: 0.75rem; color: #777; margin-top: 1px; }
+        .cart-item-price { font-size: 0.85rem; color: #555; margin-top: 2px; font-weight: 500; }
+
+        .remove-item-btn {
+            background: none; border: none; color: #cc0000;
+            cursor: pointer; font-size: 0.9rem; padding: 5px;
+        }
+
+        .cart-drawer-footer { border-top: 1px solid #eee; padding-top: 1.5rem; margin-top: 1rem; }
+        .cart-total-row { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem; margin-bottom: 1.5rem; }
+        
+        .checkout-btn {
+            width: 100%; padding: 1rem; background-color: var(--color-green); color: var(--color-white);
+            border: none; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; cursor: pointer;
+        }
+
+        .cart-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: rgba(0,0,0,0.4); z-index: 1500; display: none;
+        }
+
+        /* ==========================================================================
+           HERO SECTION
+           ========================================================================== */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 2rem;
+            background: linear-gradient(rgba(28, 28, 28, 0.45), rgba(28, 28, 28, 0.6)), 
+                        url('https://images.unsplash.com/photo-1447933601403-0c6688de566e?q=80&w=1920') no-repeat center center/cover;
+            color: var(--color-cream);
+            margin-bottom: 2rem;
+        }
+
+        .hero-content h1 { font-size: 3.5rem; margin-bottom: 1rem; letter-spacing: 6px; animation: fadeInDown 1s ease; }
+        .hero-content p { font-size: 1.2rem; max-width: 600px; margin: 0 auto 2.5rem auto; font-weight: 300; letter-spacing: 2px; text-transform: uppercase; color: var(--color-cream); opacity: 0.9; }
+
+        /* ==========================================================================
+           NOUVELLE SOUS-SECTION : VISION ARTISANALE (STYLE DESIGN UNIQUE)
+           ========================================================================== */
+        .vision-section {
+            padding: 10rem 2rem;
+            background-color: var(--color-cream);
+        }
+        .vision-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 8rem;
+            align-items: center;
+        }
+        .vision-content h2 {
+            font-family: 'Merriweather', serif;
+            font-size: 2.8rem;
+            line-height: 1.2;
+            margin-bottom: 2.5rem;
+            color: var(--color-brown);
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        .vision-content h2 span {
+            display: block;
+            font-size: 1rem;
+            font-family: var(--font-body);
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: var(--color-green);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        .vision-text {
+            font-size: 1.1rem;
+            color: #444;
+            margin-bottom: 3rem;
+            text-align: justify;
+            line-height: 1.7;
+        }
+        .vision-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        .vision-item {
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .vision-item i {
+            font-size: 2rem;
+            color: var(--color-green);
+            margin-bottom: 1rem;
+        }
+        .vision-item h4 {
+            font-family: 'Merriweather', serif;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: var(--color-dark);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .vision-item p {
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 400;
+            line-height: 1.5;
+        }
+        .vision-item:hover {
+            background: var(--color-white);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        .vision-visual {
+            position: relative;
+        }
+        .vision-visual .main-img {
+            width: 100%;
+            height: 600px;
+            object-fit: cover;
+            border-radius: 4px;
+            box-shadow: 20px 20px 0px var(--color-green);
+        }
+        @media (max-width: 900px) {
+            .vision-container { grid-template-columns: 1fr; gap: 4rem; }
+            .vision-visual .main-img { height: 400px; }
+            .vision-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+        }
+
+        /* ==========================================================================
+           SECTION NOS SAVEURS REPENSIÉE (FINIE, ÉPURÉE & CONTRASTÉE)
+           ========================================================================== */
+        .interactive-section { background-color: var(--color-green); padding: 6rem 2rem; }
+        .interactive-section .section-title { color: var(--color-cream); }
+        .interactive-section .section-title::after { background-color: var(--color-brown); }
+        .workshop-container { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+        
+        .control-panel { display: flex; flex-direction: column; gap: 2.5rem; color: var(--color-cream); }
+        .color-pickers { display: flex; gap: 1.5rem; }
+        
+        .color-btn {
+            width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--color-dark); /* Contours noirs */
+            cursor: pointer; transition: all 0.2s ease; outline: none;
+        }
+        .color-btn:hover { transform: scale(1.1); }
+        .color-btn.active { box-shadow: 0 0 0 3px var(--color-white), 0 4px 12px rgba(0, 0, 0, 0.4); }
+
+        .mockup-preview {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0.15) 100%); 
+            padding: 4rem 2rem; border-radius: 12px; min-height: 520px; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .image-container { width: 100%; max-width: 280px; height: 340px; display: flex; justify-content: center; align-items: center; margin-bottom: 2rem; }
+        .image-container img { max-height: 100%; max-width: 220px; object-fit: contain; filter: drop-shadow(0 20px 35px rgba(0,0,0,0.4)); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        
+        .product-info { text-align: center; }
+        .product-name { font-family: var(--font-title); font-size: 1.6rem; font-weight: 600; letter-spacing: 4px; color: var(--color-cream); margin-bottom: 0.4rem; text-transform: uppercase; }
+        .product-flavor { font-size: 0.85rem; font-weight: 300; letter-spacing: 0.5px; color: var(--color-cream); opacity: 0.75; }
+
+        /* ==========================================================================
+           SECTION BOUTIQUE (Style Gris Épuré - 4 Grands Crus)
+           ========================================================================== */
+        .shop-section { background-color: var(--color-light-gray); padding: 6rem 2rem; }
+        .shop-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; margin-top: 3rem; }
+        
+        .shop-card {
+            background-color: var(--color-card-gray); padding: 2.5rem 1.5rem;
+            display: flex; flex-direction: column; align-items: center; border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02); transition: transform 0.3s ease; cursor: pointer;
+        }
+        .shop-card:hover { transform: translateY(-5px); }
+        .shop-card img { width: 100%; max-width: 160px; height: 240px; object-fit: contain; margin-bottom: 2rem; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.12)); }
+        
+        .shop-info { width: 100%; border-top: 1px solid rgba(0,0,0,0.08); padding-top: 1.5rem; text-align: left; }
+        .shop-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .shop-card h3 { font-size: 1.05rem; color: var(--color-brown); letter-spacing: 1px; font-weight: 600; }
+        
+        .shop-btn {
+            width: 35px; height: 35px; border-radius: 50%; border: 1px solid #ccc;
+            background: transparent; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--color-dark); transition: all 0.3s ease;
+        }
+        .shop-btn:hover { background-color: var(--color-dark); color: var(--color-white); border-color: var(--color-dark); }
+        
+        .shop-detail { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #666; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 10px; }
+        .intensity-dots { display: flex; gap: 5px; }
+        .dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid #333; }
+        .dot.fill { background-color: #333; }
+        .price-tag { margin-top: 1.5rem; font-size: 0.9rem; font-weight: 600; color: #333; text-align: center; width: 100%; padding-top: 1.2rem; border-top: 1px dotted #ccc; }
+
+        /* ==========================================================================
+           FENÊTRE MODALE DETAIL PRODUIT (Style Configuration Coffret)
+           ========================================================================== */
+        .product-modal {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: rgba(0,0,0,0.5); z-index: 3000;
+            display: none; align-items: center; justify-content: center; padding: 2rem;
+        }
+        
+        .modal-content {
+            background-color: #f7f7f7; width: 100%; max-width: 960px;
+            border-radius: 16px; overflow: hidden; display: grid;
+            grid-template-columns: 1.1fr 1fr; position: relative;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            animation: modalScale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalScale {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-close-btn {
+            position: absolute; top: 1.5rem; right: 1.5rem; background: none;
+            border: none; font-size: 1.8rem; cursor: pointer; color: #999; z-index: 10;
+        }
+
+        .modal-visual-side { background-color: #eaeaea; display: flex; align-items: center; justify-content: center; padding: 3rem; }
+        .modal-visual-side img { max-width: 85%; max-height: 450px; object-fit: contain; filter: drop-shadow(0 15px 25px rgba(0,0,0,0.15)); }
+
+        .modal-info-side { background-color: var(--color-white); padding: 3rem 2.5rem; overflow-y: auto; max-height: 90vh; }
+        .modal-header-banner { background-color: #c4b7a6; color: var(--color-white); padding: 0.4rem 1rem; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2px; display: inline-block; font-weight: 600; margin-bottom: 0.5rem; }
+        .modal-title { font-size: 1.8rem; color: var(--color-brown); margin-bottom: 1rem; font-weight: 500; letter-spacing: 1px; }
+        
+        .modal-price-row { font-size: 1.6rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: baseline; gap: 10px; }
+        .modal-price-sub { font-size: 0.85rem; color: #888; font-weight: 400; text-transform: uppercase; }
+
+        .modal-meta-grid { border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 1rem 0; margin-bottom: 1.5rem; font-size: 0.85rem; }
+        .modal-meta-item { display: flex; gap: 8px; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .modal-meta-item span:first-child { font-weight: 600; color: #505050; }
+
+        .config-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #333; margin-bottom: 0.6rem; }
+        .config-block { margin-bottom: 1.5rem; }
+        
+        .grind-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+        .grind-option {
+            background-color: var(--color-white); border: 1px solid #dddddd; border-radius: 6px;
+            padding: 0.8rem 0.5rem; text-align: center; cursor: pointer; transition: all 0.2s;
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+        }
+        .grind-option i { font-size: 1.2rem; color: #666; }
+        .grind-option span { font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .grind-option:hover { border-color: #999; }
+        .grind-option.selected { background-color: #d8cfc4; border-color: #b5a999; }
+
+        .weight-flex { display: flex; gap: 0.8rem; }
+        .weight-option {
+            background-color: #f0f0f0; border: none; border-radius: 4px; padding: 0.6rem 1.2rem;
+            font-size: 0.8rem; font-weight: 600; color: #666; cursor: pointer; transition: all 0.2s;
+        }
+        .weight-option:hover { background-color: #e5e5e5; }
+        .weight-option.selected { background-color: #baa894; color: var(--color-white); }
+
+        .purchase-row { display: flex; gap: 1rem; align-items: center; margin-top: 2rem; }
+        .quantity-selector { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; height: 45px; align-items: center; }
+        .qty-btn { width: 35px; height: 100%; background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #555; }
+        .qty-btn:hover { background-color: #eee; }
+        .qty-val { width: 40px; text-align: center; font-weight: 600; font-size: 0.95rem; }
+        
+        .buy-btn {
+            flex-grow: 1; height: 45px; background-color: var(--color-dark); color: var(--color-white);
+            border: none; border-radius: 4px; text-transform: uppercase; font-weight: 600;
+            letter-spacing: 1px; cursor: pointer; transition: background-color 0.2s;
+        }
+        .buy-btn:hover { background-color: var(--color-brown); }
+        .modal-description { font-size: 0.85rem; color: #666; margin-top: 1.5rem; line-height: 1.5; border-top: 1px solid #eee; padding-top: 1.5rem; }
+
+        /* ==========================================================================
+           FOOTER
+           ========================================================================== */
+        footer { background-color: var(--color-dark); color: var(--color-cream); padding: 4rem 2rem 2rem 2rem; }
+        .footer-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4rem; border-bottom: 1px solid rgba(244, 233, 216, 0.1); padding-bottom: 3rem; }
+        .footer-brand h3 { font-size: 1.5rem; margin-bottom: 1rem; letter-spacing: 3px; }
+        .footer-brand p { font-size: 0.9rem; opacity: 0.7; max-width: 400px; }
+        .footer-links h4 { font-size: 0.9rem; margin-bottom: 1.2rem; color: var(--color-white); }
+        .footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+        .footer-links a { font-size: 0.85rem; opacity: 0.7; }
+        .footer-links a:hover { opacity: 1; color: var(--color-cream); padding-left: 5px; }
+        .copyright { max-width: 1200px; margin: 2rem auto 0 auto; text-align: center; font-size: 0.8rem; opacity: 0.5; letter-spacing: 1px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            .nav-menu { position: fixed; right: -100%; top: 75px; flex-direction: column; background-color: var(--color-cream); width: 100%; text-align: center; padding: 2rem; transition: 0.3s; box-shadow: 0 10px 10px rgba(0,0,0,0.05); gap: 1.5rem; }
+            .nav-menu.active { right: 0; }
+            .burger { display: flex; }
+            .hero-content h1 { font-size: 2.2rem; }
+            .cart-drawer { width: 100%; right: -100%; }
+            .modal-content { grid-template-columns: 1fr; max-height: 92vh; overflow-y: auto; }
+            .modal-visual-side { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="nav-container">
+            <a href="#" class="logo-link">
+                <img src="logo.png" alt="Logo Montis Café" class="logo-img">
+            </a>
+            <div class="nav-right-block">
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#" class="nav-link active">Accueil</a></li>
+                    <li><a href="#concept" class="nav-link">Le Concept</a></li>
+                    <li><a href="#saveurs" class="nav-link">Nos Saveurs</a></li>
+                    <li><a href="#boutique" class="nav-link">Boutique</a></li>
+                </ul>
+                <button class="cart-icon-btn" id="openCartBtn" title="Ouvrir le panier">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+                <div class="burger" id="burgerMenu">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-drawer-header">
+            <h4>Votre Panier</h4>
+            <button class="close-cart-btn" id="closeCartBtn">&times;</button>
+        </div>
+        <div class="cart-items-container" id="cartItemsContainer">
+            <p class="empty-cart-msg">Votre panier est actuellement vide.</p>
+        </div>
+        <div class="cart-drawer-footer">
+            <div class="cart-total-row">
+                <span>Total :</span>
+                <span id="cartTotalValue">0,00 €</span>
+            </div>
+            <button class="checkout-btn" onclick="alert('Commande validée en mode simulation !')">Passer la commande</button>
+        </div>
+    </div>
+
+    <div class="product-modal" id="productModal">
+        <div class="modal-content">
+            <button class="modal-close-btn" id="closeModalBtn">&times;</button>
+            <div class="modal-visual-side">
+                <img id="modalImg" src="paquet1.png" alt="Produit">
+            </div>
+            <div class="modal-info-side">
+                <div class="modal-header-banner">Café torréfié artisanal en grain et moulu</div>
+                <h3 class="modal-title" id="modalTitle">Cosi Héritage</h3>
+                <div class="modal-price-row">
+                    <span id="modalPrice">7,90 €</span>
+                    <span class="modal-price-sub" id="modalPriceKg">- 31,60 €/KG</span>
+                </div>
+                <div class="modal-meta-grid">
+                    <div class="modal-meta-item"><span>Intensité :</span> <span id="modalIntensityText">● ● ○ ○ ○</span></div>
+                    <div class="modal-meta-item"><span>Notes :</span> <span id="modalFlavorText">Douceur & Équilibre</span></div>
+                    <div class="modal-meta-item"><span>Origine :</span> <span>Recette Torréfaction Locale</span></div>
+                </div>
+                <div class="config-block">
+                    <div class="config-label">Mouture</div>
+                    <div class="grind-grid">
+                        <div class="grind-option selected" data-grind="Grains"><i class="fa-solid fa-seedling"></i><span>Grains</span></div>
+                        <div class="grind-option" data-grind="Filtre"><i class="fa-solid fa-filter"></i><span>Filtre</span></div>
+                        <div class="grind-option" data-grind="Percolateur"><i class="fa-solid fa-bolt"></i><span>Espresso</span></div>
+                    </div>
+                </div>
+                <div class="config-block">
+                    <div class="config-label">Poids</div>
+                    <div class="weight-flex">
+                        <button class="weight-option selected" data-weight="250g" data-factor="1">250G</button>
+                        <button class="weight-option" data-weight="500g" data-factor="1.9">500G</button>
+                        <button class="weight-option" data-weight="1kg" data-factor="3.6">1KG</button>
+                    </div>
+                </div>
+                <div class="purchase-row">
+                    <div class="quantity-selector">
+                        <button class="qty-btn" id="qtyMinus">-</button>
+                        <div class="qty-val" id="qtyVal">1</div>
+                        <button class="qty-btn" id="qtyPlus">+</button>
+                    </div>
+                    <button class="buy-btn" id="modalBuyBtn">Acheter</button>
+                </div>
+                <div class="modal-description" id="modalDesc">Description du produit</div>
+            </div>
+        </div>
+    </div>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Élevé par la nature</h1>
+            <p>Café premium, torréfié localement avec passion & responsabilité.</p>
+            <a href="#concept" class="btn">Découvrir l'univers</a>
+        </div>
+    </section>
+
+    <section class="vision-section" id="concept">
+        <div class="vision-container">
+            <div class="vision-visual">
+                <img src="cafe.png" alt="Torréfaction Montis" class="main-img">
+            </div>
+            <div class="vision-content">
+                <h2><span>Engagement</span>Notre Vision Artisanale</h2>
+                <p class="vision-text">
+                    Chez Montis, nous croyons qu'une tasse de café d'exception commence bien avant la torréfaction. C'est l'histoire d'un équilibre fragile entre la terre, l'altitude et la main de l'homme. Nous travaillons exclusivement avec des parcelles responsables pour vous offrir une expérience sensorielle pure et authentique.
+                </p>
+                <div class="vision-grid">
+                    <div class="vision-item">
+                        <i class="fa-solid fa-seedling"></i>
+                        <h4>Authenticité</h4>
+                        <p>Traçabilité totale, du cerisier à la tasse finale.</p>
+                    </div>
+                    <div class="vision-item">
+                        <i class="fa-solid fa-fire-burner"></i>
+                        <h4>Savoir-Faire</h4>
+                        <p>Torréfaction lente par petits lots pour chaque cru.</p>
+                    </div>
+                    <div class="vision-item">
+                        <i class="fa-solid fa-leaf"></i>
+                        <h4>Éco-Conscient</h4>
+                        <p>Emballages neutres et circuits courts privilégiés.</p>
+                    </div>
+                    <div class="vision-item">
+                        <i class="fa-solid fa-award"></i>
+                        <h4>Qualité Premium</h4>
+                        <p>Seuls les grains de grade "Spécialité" sont retenus.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="interactive-section" id="saveurs">
+        <div style="max-width: 1100px; margin: 0 auto;">
+            <h2 class="section-title">Nos Saveurs d'Exception</h2>
+            <div class="workshop-container">
+                <div class="control-panel">
+                    <div style="border-left: 3px solid var(--color-cream); padding-left: 1.5rem;">
+                        <h3 style="font-size: 1.2rem; letter-spacing: 2px; margin-bottom: 0.5rem;">Une Collection Singulière</h3>
+                        <p style="opacity: 0.8; font-size: 0.95rem; font-weight: 300;">Chaque couleur révèle un profil aromatique unique, façonné par la précision de notre torréfaction artisanale. Cliquez sur les ronds de couleur pour naviguer dans notre gamme.</p>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 0.85rem; letter-spacing: 1.5px; margin-bottom: 1.2rem; opacity: 0.9;">Choisir une Édition :</h3>
+                        <div class="color-pickers">
+                            <button class="color-btn active" style="background-color: #F4E9D8;" data-img="paquet1.png" data-name="Cosi Héritage" data-flavor="Douceur & Équilibre (Notes de noisette grillée)" data-key="cosi"></button>
+                            <button class="color-btn" style="background-color: #5A3E2B;" data-img="paquet2.png" data-name="Sublime Intense" data-flavor="Caractère & Puissance (Notes de cacao amer)" data-key="sublime"></button>
+                            <button class="color-btn" style="background-color: #2F4F3E;" data-img="paquet3.png" data-name="Floral Bio" data-flavor="Fraîcheur & Légèreté (Notes de jasmin & agrumes)" data-key="floral"></button>
+                            <button class="color-btn" style="background-color: #1C1C1C;" data-img="paquet4.png" data-name="Nectar Exotique" data-flavor="Complexe & Fruité (Notes de fruits tropicaux)" data-key="nectar"></button>
+                        </div>
+                    </div>
+                    <div>
+                        <button id="discoverFlavorBtn" style="background: transparent; border: 1px solid var(--color-cream); color: var(--color-cream); padding: 0.8rem 2rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; border-radius: 4px; cursor: pointer; transition: all 0.3s ease;">
+                            Découvrir ce produit <i class="fa-solid fa-arrow-right" style="margin-left: 8px; font-size: 0.8rem;"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="mockup-preview">
+                    <div class="image-container"><img id="packageImg" src="paquet1.png" alt="Sachet"></div>
+                    <div class="product-info">
+                        <div id="productName" class="product-name">Cosi Héritage</div>
+                        <div id="productFlavor" class="product-flavor">Douceur & Équilibre (Notes de noisette grillée)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="shop-section" id="boutique">
+        <h2 class="section-title" style="color: var(--color-brown);">La Boutique en Ligne</h2>
+        <div class="shop-container">
+            
+            <div class="shop-card" data-prod="cosi">
+                <img src="paquet1.png" alt="Cosi">
+                <div class="shop-info">
+                    <div class="shop-title-row"><h3>COSI HÉRITAGE</h3><button class="shop-btn"><i class="fa-solid fa-chevron-right"></i></button></div>
+                    <div class="shop-detail">INTENSITÉ : <div class="intensity-dots"><div class="dot fill"></div><div class="dot fill"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+                    <div class="shop-detail">NOTES : DOUCEUR & ÉQUILIBRE</div>
+                    <div class="price-tag">7,90 €</div>
+                </div>
+            </div>
+
+            <div class="shop-card" data-prod="sublime">
+                <img src="paquet2.png" alt="Sublime">
+                <div class="shop-info">
+                    <div class="shop-title-row"><h3>SUBLIME INTENSE</h3><button class="shop-btn"><i class="fa-solid fa-chevron-right"></i></button></div>
+                    <div class="shop-detail">INTENSITÉ : <div class="intensity-dots"><div class="dot fill"></div><div class="dot fill"></div><div class="dot fill"></div><div class="dot fill"></div><div class="dot fill"></div></div></div>
+                    <div class="shop-detail">NOTES : INTENSITÉ & CARACTÈRE</div>
+                    <div class="price-tag">8,90 €</div>
+                </div>
+            </div>
+
+            <div class="shop-card" data-prod="floral">
+                <img src="paquet3.png" alt="Floral">
+                <div class="shop-info">
+                    <div class="shop-title-row"><h3>FLORAL BIO</h3><button class="shop-btn"><i class="fa-solid fa-chevron-right"></i></button></div>
+                    <div class="shop-detail">INTENSITÉ : <div class="intensity-dots"><div class="dot fill"></div><div class="dot fill"></div><div class="dot fill"></div><div class="dot"></div><div class="dot"></div></div></div>
+                    <div class="shop-detail">NOTES : FRAÎCHEUR & LÉGÈRETÉ</div>
+                    <div class="price-tag">9,00 €</div>
+                </div>
+            </div>
+
+            <div class="shop-card" data-prod="nectar">
+                <img src="paquet4.png" alt="Nectar">
+                <div class="shop-info">
+                    <div class="shop-title-row"><h3>NECTAR EXOTIQUE</h3><button class="shop-btn"><i class="fa-solid fa-chevron-right"></i></button></div>
+                    <div class="shop-detail">INTENSITÉ : <div class="intensity-dots"><div class="dot fill"></div><div class="dot fill"></div><div class="dot fill"></div><div class="dot fill"></div><div class="dot"></div></div></div>
+                    <div class="shop-detail">NOTES : EXOTISME & COMPLEXITÉ</div>
+                    <div class="price-tag">9,50 €</div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand"><h3>MONTIS</h3><p>Un café artisanal haut de gamme qui rapproche les gens autour d'un produit authentique.</p></div>
+            <div class="footer-links"><h4>Navigation</h4><ul><li><a href="#">Accueil</a></li><li><a href="#boutique">Boutique</a></li></ul></div>
+            <div class="footer-links"><h4>Suivez-nous</h4><ul><li><a href="#" target="_blank">@montiscafe</a></li></ul></div>
+        </div>
+        <div class="copyright">&copy; 2026 Montis Café. Projet de refonte d'identité visuelle.</div>
+    </footer>
+
+    <script>
+        const productsData = {
+            cosi: { title: "Cosi Héritage", basePrice: 7.90, img: "paquet1.png", intensity: "● ● ○ ○ ○", notes: "L'Équilibre & La Douceur", desc: "Une tasse d'une grande rondeur, un corps fluide et léger. Idéal pour débuter la journée sous le signe de l'harmonie et de la subtilité." },
+            sublime: { title: "Sublime Intense", basePrice: 8.90, img: "paquet2.png", intensity: "● ● ● ● ●", notes: "L'Intensité & Le Caractère", desc: "Torréfaction soutenue offrant de riches arômes de cacao amer et de fruits secs grillés. Une longueur en bouche opulente pour les adeptes d'espressos puissants." },
+            floral: { title: "Floral Bio", basePrice: 9.00, img: "paquet3.png", intensity: "● ● ● ○ ○", notes: "La Fraîcheur & La Légèreté", desc: "Issu de cultures biologiques protégées, ce cru libère de délicates notes de jasmin et d'agrumes doux. Idéal pour une extraction douce (Filtre / Chemex)." },
+            nectar: { title: "Nectar Exotique", basePrice: 9.50, img: "paquet4.png", intensity: "● ● ● ● ○", notes: "L'Exotisme & La Complexité", desc: "Un profil rare et racé révélant des nuances de fruits jaunes tropicaux et d'épices douces. Une aventure gustative complexe à chaque tasse." }
+        };
+
+        let flavorActiveKey = 'cosi';
+        let currentProductKey = 'cosi';
+        let selectedGrind = 'Grains';
+        let selectedWeight = '250g';
+        let weightPriceFactor = 1;
+        let currentQty = 1;
+        let cart = [];
+
+        // Menu Mobile
+        const burgerMenu = document.getElementById('burgerMenu');
+        const navMenu = document.getElementById('navMenu');
+        burgerMenu.addEventListener('click', () => navMenu.classList.toggle('active'));
+
+        // Gestion du sélecteur de teintes (Studio)
+        document.querySelectorAll('.color-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                flavorActiveKey = button.getAttribute('data-key');
+                const pkgImg = document.getElementById('packageImg');
+                pkgImg.style.opacity = '0';
+                pkgImg.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    pkgImg.src = button.getAttribute('data-img');
+                    document.getElementById('productName').textContent = button.getAttribute('data-name');
+                    document.getElementById('productFlavor').textContent = button.getAttribute('data-flavor');
+                    pkgImg.style.opacity = '1';
+                    pkgImg.style.transform = 'scale(1)';
+                }, 250);
+            });
+        });
+
+        // Liaison bouton Découvrir ce produit
+        document.getElementById('discoverFlavorBtn').addEventListener('click', () => openProductModal(flavorActiveKey));
+
+        // --- GESTION DE LA FENÊTRE MODALE DÉTAILLÉE ---
+        const productModal = document.getElementById('productModal');
+        function openProductModal(key) {
+            currentProductKey = key;
+            const prod = productsData[key];
+            document.getElementById('modalTitle').textContent = prod.title;
+            document.getElementById('modalImg').src = prod.img;
+            document.getElementById('modalIntensityText').textContent = prod.intensity;
+            document.getElementById('modalFlavorText').textContent = prod.notes;
+            document.getElementById('modalDesc').textContent = prod.desc;
+            
+            currentQty = 1;
+            document.getElementById('qtyVal').textContent = currentQty;
+            selectedGrind = 'Grains';
+            selectedWeight = '250g';
+            weightPriceFactor = 1;
+
+            document.querySelectorAll('.grind-option').forEach(o => o.classList.remove('selected'));
+            document.querySelector('.grind-option[data-grind="Grains"]').classList.add('selected');
+            document.querySelectorAll('.weight-option').forEach(o => o.classList.remove('selected'));
+            document.querySelector('.weight-option[data-weight="250g"]').classList.add('selected');
+
+            calculateModalPrice();
+            productModal.style.display = 'flex';
+        }
+
+        function calculateModalPrice() {
+            const basePrice = productsData[currentProductKey].basePrice;
+            const finalUnitPrice = basePrice * weightPriceFactor;
+            document.getElementById('modalPrice').textContent = (finalUnitPrice * currentQty).toFixed(2).replace('.', ',') + ' €';
+            let weightInKg = selectedWeight === '500g' ? 0.5 : (selectedWeight === '1kg' ? 1.0 : 0.25);
+            document.getElementById('modalPriceKg').textContent = `- ${(finalUnitPrice / weightInKg).toFixed(2).replace('.', ',')} €/KG`;
+        }
+
+        document.querySelectorAll('.shop-card').forEach(card => {
+            card.addEventListener('click', () => openProductModal(card.getAttribute('data-prod')));
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => productModal.style.display = 'none');
+        productModal.addEventListener('click', (e) => { if(e.target === productModal) productModal.style.display = 'none'; });
+
+        document.querySelectorAll('.grind-option').forEach(option => {
+            option.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.grind-option').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                selectedGrind = option.getAttribute('data-grind');
+            });
+        });
+
+        document.querySelectorAll('.weight-option').forEach(option => {
+            option.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.weight-option').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                selectedWeight = option.getAttribute('data-weight');
+                weightPriceFactor = parseFloat(option.getAttribute('data-factor'));
+                calculateModalPrice();
+            });
+        });
+
+        document.getElementById('qtyPlus').addEventListener('click', (e) => { e.stopPropagation(); currentQty++; document.getElementById('qtyVal').textContent = currentQty; calculateModalPrice(); });
+        document.getElementById('qtyMinus').addEventListener('click', (e) => { e.stopPropagation(); if(currentQty > 1) { currentQty--; document.getElementById('qtyVal').textContent = currentQty; calculateModalPrice(); } });
+
+        // --- GESTION DU PANIER INTERACTIF ---
+        const cartDrawer = document.getElementById('cartDrawer');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartCount = document.getElementById('cartCount');
+
+        document.getElementById('openCartBtn').addEventListener('click', () => { cartDrawer.classList.add('open'); cartOverlay.style.display = 'block'; });
+        const closeCart = () => { cartDrawer.classList.remove('open'); cartOverlay.style.display = 'none'; };
+        document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+        cartOverlay.addEventListener('click', closeCart);
+
+        document.getElementById('modalBuyBtn').addEventListener('click', () => {
+            const prod = productsData[currentProductKey];
+            const itemPrice = prod.basePrice * weightPriceFactor;
+            const cartItemName = `${prod.title} (${selectedWeight} - ${selectedGrind})`;
+
+            const existingItem = cart.find(item => item.uid === cartItemName);
+            if (existingItem) {
+                existingItem.quantity += currentQty;
+            } else {
+                cart.push({ uid: cartItemName, name: prod.title, price: itemPrice, weight: selectedWeight, grind: selectedGrind, img: prod.img, quantity: currentQty });
+            }
+
+            productModal.style.display = 'none';
+            updateCartUI();
+            cartDrawer.classList.add('open');
+            cartOverlay.style.display = 'block';
+        });
+
+        function removeItemFromCart(uid) {
+            cart = cart.filter(item => item.uid !== uid);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            cartCount.textContent = cart.reduce((acc, item) => acc + item.quantity, 0);
+            const container = document.getElementById('cartItemsContainer');
+            container.innerHTML = '';
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="empty-cart-msg">Votre panier est actuellement vide.</p>';
+                document.getElementById('cartTotalValue').textContent = '0,00 €';
+                return;
+            }
+
+            let totalPrice = 0;
+            cart.forEach(item => {
+                totalPrice += (item.price * item.quantity);
+                const itemElement = document.createElement('div');
+                itemElement.classList.add('cart-item');
+                itemElement.innerHTML = `
+                    <img src="${item.img}" class="cart-item-img" alt="${item.name}">
+                    <div class="cart-item-details">
+                        <div class="cart-item-title">${item.name}</div>
+                        <div class="cart-item-meta">Mouture : ${item.grind} | Format : ${item.weight.toUpperCase()}</div>
+                        <div class="cart-item-price">${item.quantity} x ${item.price.toFixed(2).replace('.', ',')} €</div>
+                    </div>
+                    <button class="remove-item-btn" onclick="removeItemFromCart('${item.uid}')"><i class="fa-solid fa-trash-can"></i></button>
+                `;
+                container.appendChild(itemElement);
+            });
+            document.getElementById('cartTotalValue').textContent = totalPrice.toFixed(2).replace('.', ',') + ' €';
+        }
+    </script>
+</body>
+</html>
